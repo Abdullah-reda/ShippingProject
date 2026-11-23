@@ -11,7 +11,8 @@ namespace BL.Services
 {
     public class UserSubscriptionService : GenericService<TbUserSubscription, UserSubscriptionDto>, IUserSubscription
     {
-        public UserSubscriptionService(ITableRepository<TbUserSubscription> repository, IMapper mapper) : base(repository, mapper)
+        public UserSubscriptionService(ITableRepository<TbUserSubscription> repository, IMapper mapper, IUserService userService) 
+            : base(repository, mapper, userService)
         {
         }
     }

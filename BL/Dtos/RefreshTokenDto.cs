@@ -12,6 +12,7 @@ namespace BL.Dtos
         public string UserId { get; set; }
 
         public DateTime Expires { get; set; }
+
         public int CurrentState { get; set; }
     }
 }

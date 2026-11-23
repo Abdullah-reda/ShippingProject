@@ -4,9 +4,10 @@ using System.Text;
 using Domains;
 using BL.Dtos;
 
-namespace BL.Contracts
+namespace BL.Contracts.Shipment
 {
     public interface IShippment : IGenericService<TbShippment, ShippmentDto>
     {
+        public Task Create(ShippmentDto dto);
     }
 }

@@ -139,7 +139,7 @@ namespace WebApi.Controllers
             return Ok(new { RefreshToken = newRefreshToken });
         }
 
-        async Task<(Claim[],UserDto)> GetClims(string email)
+        async Task<(Claim[], UserDto)> GetClims(string email)
         {
             var user = await _userService.GetUserByEmailAsync(email);
             var claims = new[] {
@@ -163,3 +163,4 @@ namespace WebApi.Controllers
         }
     }
 }
+

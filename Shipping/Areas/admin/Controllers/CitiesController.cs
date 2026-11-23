@@ -50,7 +50,7 @@ namespace Ui.Areas.admin.Controllers
             {
                 if (data.Id == Guid.Empty)
                 {
-                    _ICity.Add(data, data.Id);
+                    _ICity.Add(data);
                 }
                 else
                 {

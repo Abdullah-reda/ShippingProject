@@ -11,7 +11,8 @@ namespace BL.Services
 {
     public class ShippmentStatusService : GenericService<TbShippmentStatus, ShippmentStatusDto>, IShippmentStatus
     {
-        public ShippmentStatusService(ITableRepository<TbShippmentStatus> repository, IMapper mapper) : base(repository, mapper)
+        public ShippmentStatusService(ITableRepository<TbShippmentStatus> repository, IMapper mapper, IUserService userService)
+            : base(repository, mapper, userService)
         {
         }
     }

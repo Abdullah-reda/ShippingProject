@@ -11,8 +11,11 @@ namespace BL.Services
 {
     public class UserReceiverService : GenericService<TbUserReceiver, UserReceiverDto>, IUserReceiver
     {
-        public UserReceiverService(ITableRepository<TbUserReceiver> repository, IMapper mapper) : base(repository, mapper)
+        IUnitOfWork _uow;
+        public UserReceiverService(ITableRepository<TbUserReceiver> repo, IMapper mapper,
+             IUserService userService, IUnitOfWork uow) : base(uow, mapper, userService)
         {
+            _uow = uow;
         }
     }
 }

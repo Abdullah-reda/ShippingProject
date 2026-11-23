@@ -67,6 +67,21 @@ namespace DAL.Repositories
 
             }
         }
+        public bool Add(T entity, out Guid id)
+        {
+            try
+            {
+                entity.CreatedDate = DateTime.Now;
+                _dbSet.Add(entity);
+                _context.SaveChanges();
+                id = entity.Id;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new DataAccessException(ex, "", _logger);
+            }
+        }
         public bool Update(T entity)
         {
             try

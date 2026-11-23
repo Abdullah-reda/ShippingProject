@@ -56,7 +56,7 @@ namespace UI.Areas.admin.Controllers
             {
                 if (data.Id == Guid.Empty)
                 {
-                    _shippingType.Add(data, data.Id);
+                    _shippingType.Add(data);
                 }
                 else
                 {

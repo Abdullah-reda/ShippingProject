@@ -14,7 +14,8 @@ namespace BL.Services
     {
         private readonly IViewRepository<VwCities> _Viewrepo;
         IMapper _mapper;
-        public CityService(ITableRepository<TbCity> repository, IMapper mapper, IViewRepository<VwCities> viewrepo) : base(repository, mapper)
+        public CityService(ITableRepository<TbCity> repository, IMapper mapper, IViewRepository<VwCities> viewrepo, IUserService userService)
+            : base(repository, mapper, userService)
         {
             _Viewrepo = viewrepo;
             _mapper = mapper;

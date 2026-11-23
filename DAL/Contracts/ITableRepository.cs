@@ -10,6 +10,7 @@ namespace DAL.Contracts
         IEnumerable<T> GetAll();
         T? GetById(Guid id);
         bool Add(T entity);
+        bool Add(T entity, out Guid id);
         bool Update(T entity);
         bool Delete(Guid id);
         bool ChangeStatus(Guid id, int status = 1);

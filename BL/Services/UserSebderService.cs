@@ -11,8 +11,11 @@ namespace BL.Services
 {
     public class UserSebderService : GenericService<TbUserSebder, UserSebderDto>, IUserSebder
     {
-        public UserSebderService(ITableRepository<TbUserSebder> repository, IMapper mapper) : base(repository, mapper)
+        IUnitOfWork _uow;
+        public UserSebderService(ITableRepository<TbUserSebder> repo, IMapper mapper,
+             IUserService userService, IUnitOfWork uow) : base(uow, mapper, userService)
         {
+            _uow = uow;
         }
     }
 }

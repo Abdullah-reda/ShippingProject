@@ -11,7 +11,8 @@ namespace BL.Services
 {
     public class CountryService : GenericService<TbCountry, CountryDto>, ICountry
     {
-        public CountryService(ITableRepository<TbCountry> repository, IMapper mapper) : base(repository, mapper)
+        public CountryService(ITableRepository<TbCountry> repository, IMapper mapper, IUserService userService)
+            : base(repository, mapper, userService)
         {
         }
     }

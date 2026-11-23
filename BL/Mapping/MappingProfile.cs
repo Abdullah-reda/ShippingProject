@@ -16,6 +16,7 @@ namespace BL.Mapping
             CreateMap<VwCities, CityDto>().ReverseMap();
             CreateMap<TbCountry, CountryDto>().ReverseMap();
             CreateMap<TbPaymentMethod, PaymentMethodDto>().ReverseMap();
+            CreateMap<TbPackageType, PackageTypeDto>().ReverseMap();
             CreateMap<TbSetting, SettingDto>().ReverseMap();
             CreateMap<TbShippingType, ShippingTypeDto>().ReverseMap();
             CreateMap<TbShippment, ShippmentDto>().ReverseMap();

@@ -14,6 +14,18 @@ public partial class TbShippment : BaseTable
 
     public Guid ShippingTypeId { get; set; }
 
+    public Guid? PackageTypeId { get; set; }
+
+    public DateTime? PickupDate { get; set; }
+
+    public DateTime? DropoffDate { get; set; }
+
+    public DateTime? ExpectedDeliveryDate { get; set; }
+
+    public string? DeliveryInstructions { get; set; }
+
+    public bool SendShipmentUpdates { get; set; }
+
     public double Width { get; set; }
 
     public double Height { get; set; }
@@ -41,6 +53,8 @@ public partial class TbShippment : BaseTable
     public virtual TbUserSebder Sender { get; set; } = null!;
 
     public virtual TbShippingType ShippingType { get; set; } = null!;
+
+    public virtual TbPackageType? PackageType { get; set; }
 
     public virtual ICollection<TbShippmentStatus> TbShippmentStatuses { get; set; } = new List<TbShippmentStatus>();
 }

@@ -11,9 +11,10 @@ namespace BL.Services
 {
     public class PaymentMethodService : GenericService<TbPaymentMethod, PaymentMethodDto>, IPaymentMethod
     {
-       public PaymentMethodService(ITableRepository<TbPaymentMethod> repository, IMapper mapper) : base(repository, mapper)
-       {
+        public PaymentMethodService(ITableRepository<TbPaymentMethod> repo, IMapper mapper,
+             IUserService userService) : base(repo, mapper, userService)
+        {
 
-       }   
+        }
     }
 }

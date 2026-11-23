@@ -29,6 +29,8 @@ namespace DAL.DbContext
 
         public virtual DbSet<TbPaymentMethod> TbPaymentMethods { get; set; }
 
+        public virtual DbSet<TbPackageType> TbPackageTypes { get; set; }
+
         public virtual DbSet<TbSetting> TbSettings { get; set; }
 
         public virtual DbSet<TbShippingType> TbShippingTypes { get; set; }
@@ -117,6 +119,15 @@ namespace DAL.DbContext
                 entity.Property(e => e.UpdatedDate).HasColumnType("datetime");
             });
 
+            modelBuilder.Entity<TbPackageType>(entity =>
+            {
+                entity.Property(e => e.Id).HasDefaultValueSql("(newid())", "DF_TbPackageTypes_Id");
+                entity.Property(e => e.PackageTypeAname).HasMaxLength(200);
+                entity.Property(e => e.PackageTypeEname).HasMaxLength(200);
+                entity.Property(e => e.CreatedDate).HasColumnType("datetime");
+                entity.Property(e => e.UpdatedDate).HasColumnType("datetime");
+            });
+
             modelBuilder.Entity<TbSetting>(entity =>
             {
                 entity.ToTable("TbSetting");
@@ -149,6 +160,10 @@ namespace DAL.DbContext
                 entity.HasOne(d => d.PaymentMethod).WithMany(p => p.TbShippments)
                     .HasForeignKey(d => d.PaymentMethodId)
                     .HasConstraintName("FK_TbShippments_TbPaymentMethods");
+
+                entity.HasOne(d => d.PackageType).WithMany(p => p.TbShippments)
+                    .HasForeignKey(d => d.PackageTypeId)
+                    .HasConstraintName("FK_TbShippments_TbPackageTypes");
 
                 entity.HasOne(d => d.Receiver).WithMany(p => p.TbShippments)
                     .HasForeignKey(d => d.ReceiverId)

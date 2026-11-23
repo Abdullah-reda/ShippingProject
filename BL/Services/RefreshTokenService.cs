@@ -16,7 +16,8 @@ namespace BL.Services
     {
         private readonly ITableRepository<TbRefreshTokens> _repo;
         private readonly IMapper _mapper;
-        public RefreshTokenService(ITableRepository<TbRefreshTokens> repository, IMapper mapper) : base(repository, mapper)
+        public RefreshTokenService(ITableRepository<TbRefreshTokens> repository, IMapper mapper, IUserService userService) 
+            : base(repository, mapper, userService)
         {
             _repo = repository;
             _mapper = mapper;

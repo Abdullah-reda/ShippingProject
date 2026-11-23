@@ -13,7 +13,8 @@ namespace BL.Contracts
 
         DTO? GetById(Guid id);
 
-        bool Add(DTO entity, Guid userId);
+        bool Add(DTO entity);
+        bool Add(DTO entity, out Guid id);
 
         bool Update(DTO entity, Guid userId);
 

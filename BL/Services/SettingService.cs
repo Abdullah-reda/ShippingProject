@@ -11,7 +11,8 @@ namespace BL.Services
 {
     public class SettingService : GenericService<TbSetting, SettingDto>, ISetting
     {
-        public SettingService(ITableRepository<TbSetting> repository, IMapper mapper) : base(repository, mapper)
+        public SettingService(ITableRepository<TbSetting> repository, IMapper mapper, IUserService userService) 
+            : base(repository, mapper, userService)
         {
         }
     }

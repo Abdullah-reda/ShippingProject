@@ -56,7 +56,7 @@ namespace UI.Areas.admin.Controllers
             {
                 if (data.Id == Guid.Empty)
                 {
-                    _icountry.Add(data, data.Id);
+                    _icountry.Add(data);
                 }
                 else
                 {

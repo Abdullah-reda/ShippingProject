@@ -1,6 +1,9 @@
-﻿using BL.Contracts;
+﻿using BL.Contract.Shipment;
+using BL.Contracts;
+using BL.Contracts.Shipment;
 using BL.Mapping;
 using BL.Services;
+using BL.Services.Shipment;
 using DAL.Contracts;
 using DAL.DbContext;
 using DAL.Repositories;
@@ -59,19 +62,23 @@ namespace UI.Services
             builder.Services.AddScoped<GenericApiClient>();
             builder.Services.AddScoped(typeof(ITableRepository<>), typeof(TableRepository<>));
             builder.Services.AddScoped(typeof(IViewRepository<>), typeof(ViewRepository<>));
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IShippingType, ShippingTypeService>();
             builder.Services.AddScoped<ICity, CityService>();
             builder.Services.AddScoped<ICountry, CountryService>();
             builder.Services.AddScoped<ICarrier, CarrierService>();
             builder.Services.AddScoped<IPaymentMethod, PaymentMethodService>();
             builder.Services.AddScoped<ISetting, SettingService>();
-            builder.Services.AddScoped<IShippment, ShippmentService>();
+            builder.Services.AddScoped<IShippment, ShipmentService>();
             builder.Services.AddScoped<IShippmentStatus, ShippmentStatusService>();
             builder.Services.AddScoped<ISubscriptionPackage, SubscriptionPackageService>();
             builder.Services.AddScoped<IUserReceiver, UserReceiverService>();
             builder.Services.AddScoped<IUserSebder, UserSebderService>();
             builder.Services.AddScoped<IUserSubscription, UserSubscriptionService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IPackageType, PackageTypeService>();
+            builder.Services.AddScoped<IRateCalculator, RateCalculatorService>();
+            builder.Services.AddScoped<ITrackingNumberCreator, TrackingNumberCreatorService>();
             builder.Services.AddScoped<IRefreshTokens, RefreshTokenService>();
 
             builder.Services.AddAutoMapper(cfg =>

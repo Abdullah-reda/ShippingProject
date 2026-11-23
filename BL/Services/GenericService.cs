@@ -2,6 +2,7 @@
 using BL.Contracts;
 using BL.Dtos.Base;
 using DAL.Contracts;
+using DAL.Repositories;
 using Domains;
 using System;
 using System.Collections.Generic;
@@ -12,10 +13,22 @@ namespace BL.Services
     {
         private readonly ITableRepository<T> _repository;
         private readonly IMapper _mapper;
-        public GenericService(ITableRepository<T> repository, IMapper mapper)
+        private readonly IUnitOfWork _UnitOfWork;
+        private readonly IUserService _userService;
+        public GenericService(ITableRepository<T> repo, IMapper mapper,
+            IUserService userService)
         {
-            _repository = repository;
+            _repository = repo;
             _mapper = mapper;
+            _userService = userService;
+        }
+        public GenericService(IUnitOfWork unitofwork, IMapper mapper,
+            IUserService userService)
+        {
+            _UnitOfWork = unitofwork;
+            _repository = unitofwork.Repository<T>();
+            _mapper = mapper;
+            _userService = userService;
         }
 
         public IEnumerable<DTO> GetAll()
@@ -30,20 +43,21 @@ namespace BL.Services
             return _mapper.Map<T, DTO>(entity);
         }
 
-        public bool Add(DTO entity, Guid userId)
+        public bool Add(DTO entity)
         {
-            var mappedEntity = _mapper.Map<DTO, T>(entity);
-            mappedEntity.CreatedBy = userId;
-            return _repository.Add(mappedEntity);
+            var dbObject = _mapper.Map<DTO, T>(entity);
+            dbObject.CreatedBy = _userService.GetLoggedInUser();
+            dbObject.CurrentState = 1;
+            return _repository.Add(dbObject);
         }
 
-        //public bool Update(DTO entity, Guid userId)
-        //{
-        //    var mappedEntity = _mapper.Map<DTO, T>(entity);
-        //    mappedEntity.UpdatedBy = userId;
-
-        //    return _repository.Update(mappedEntity);
-        //}
+        public bool Add(DTO entity, out Guid id)
+        {
+            var dbObject = _mapper.Map<DTO, T>(entity);
+            dbObject.CreatedBy = _userService.GetLoggedInUser();
+            dbObject.CurrentState = 1;
+            return _repository.Add(dbObject, out id);
+        }
 
         public bool Update(DTO dto, Guid userId)
         {

@@ -120,7 +120,7 @@ namespace Ui.Services
         public Guid GetLoggedInUser()
         {
             var userId = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
-            return Guid.Parse(userId);
+            return Guid.TryParse(userId, out var id) ? id : Guid.Empty;
         }
     }
 

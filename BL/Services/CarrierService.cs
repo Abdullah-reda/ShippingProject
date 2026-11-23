@@ -11,7 +11,8 @@ namespace BL.Services
 {
     public class CarrierService : GenericService<TbCarrier, CarrierDto>, ICarrier
     {
-        public CarrierService(ITableRepository<TbCarrier> repository, IMapper mapper) : base(repository, mapper )
+        public CarrierService(ITableRepository<TbCarrier> repository, IMapper mapper, IUserService userService) 
+            : base(repository, mapper, userService)
         {
         }
     }

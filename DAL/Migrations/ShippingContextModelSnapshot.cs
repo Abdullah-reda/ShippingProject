@@ -240,6 +240,41 @@ namespace DAL.Migrations
                     b.ToTable("TbCountries");
                 });
 
+            modelBuilder.Entity("Domains.TbPackageType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("(newid())", "DF_TbPackageTypes_Id");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<int>("CurrentState")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PackageTypeAname")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("PackageTypeEname")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TbPackageTypes");
+                });
+
             modelBuilder.Entity("Domains.TbPaymentMethod", b =>
                 {
                     b.Property<Guid>("Id")
@@ -413,11 +448,23 @@ namespace DAL.Migrations
                     b.Property<int>("CurrentState")
                         .HasColumnType("int");
 
+                    b.Property<string>("DeliveryInstructions")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DropoffDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExpectedDeliveryDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<double>("Height")
                         .HasColumnType("float");
 
                     b.Property<double>("Length")
                         .HasColumnType("float");
+
+                    b.Property<Guid?>("PackageTypeId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("PackageValue")
                         .HasColumnType("decimal(8, 4)");
@@ -425,11 +472,17 @@ namespace DAL.Migrations
                     b.Property<Guid?>("PaymentMethodId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("PickupDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid>("ReceiverId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("ReferenceId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("SendShipmentUpdates")
+                        .HasColumnType("bit");
 
                     b.Property<Guid>("SenderId")
                         .HasColumnType("uniqueidentifier");
@@ -443,8 +496,8 @@ namespace DAL.Migrations
                     b.Property<Guid>("ShippingTypeId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<double?>("TrackingNumber")
-                        .HasColumnType("float");
+                    b.Property<string>("TrackingNumber")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uniqueidentifier");
@@ -462,6 +515,8 @@ namespace DAL.Migrations
                         .HasColumnType("float");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PackageTypeId");
 
                     b.HasIndex("PaymentMethodId");
 
@@ -567,8 +622,14 @@ namespace DAL.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("AddressLine2")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("CityId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContactName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
@@ -584,15 +645,27 @@ namespace DAL.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<bool>("IsDefaultAddress")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("PhoneExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PostalCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ReceiverName")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("StateProvince")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uniqueidentifier");
@@ -622,8 +695,14 @@ namespace DAL.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("AddressLine2")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid>("CityId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContactName")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
@@ -639,15 +718,27 @@ namespace DAL.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<bool>("IsDefaultAddress")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("PhoneExtension")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PostalCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SenderName")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("StateProvince")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uniqueidentifier");
@@ -889,6 +980,11 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Domains.TbShippment", b =>
                 {
+                    b.HasOne("Domains.TbPackageType", "PackageType")
+                        .WithMany("TbShippments")
+                        .HasForeignKey("PackageTypeId")
+                        .HasConstraintName("FK_TbShippments_TbPackageTypes");
+
                     b.HasOne("Domains.TbPaymentMethod", "PaymentMethod")
                         .WithMany("TbShippments")
                         .HasForeignKey("PaymentMethodId")
@@ -911,6 +1007,8 @@ namespace DAL.Migrations
                         .HasForeignKey("ShippingTypeId")
                         .IsRequired()
                         .HasConstraintName("FK_TbShippments_TbShippingTypes");
+
+                    b.Navigation("PackageType");
 
                     b.Navigation("PaymentMethod");
 
@@ -1038,6 +1136,11 @@ namespace DAL.Migrations
             modelBuilder.Entity("Domains.TbCountry", b =>
                 {
                     b.Navigation("TbCities");
+                });
+
+            modelBuilder.Entity("Domains.TbPackageType", b =>
+                {
+                    b.Navigation("TbShippments");
                 });
 
             modelBuilder.Entity("Domains.TbPaymentMethod", b =>

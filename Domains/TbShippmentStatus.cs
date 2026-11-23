@@ -10,7 +10,7 @@ public partial class TbShippmentStatus : BaseTable
 
     public string? Notes { get; set; }
 
-    public Guid CarrierId { get; set; }
+    public Guid? CarrierId { get; set; }
 
     public virtual TbCarrier Carrier { get; set; } = null!;
 
