@@ -80,7 +80,7 @@ namespace UI.Areas.admin.Controllers
 
             try
             {
-                _icountry.ChangeStatus(id, Guid.NewGuid());
+                _icountry.ChangeStatus(id,0);
                 TempData["MessageType"] = (int)MessageType.DeleteSuccess;
             }
             catch (Exception)

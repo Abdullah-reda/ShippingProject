@@ -80,7 +80,7 @@ namespace UI.Areas.admin.Controllers
 
             try
             {
-                _shippingType.ChangeStatus(id, Guid.NewGuid());
+                _shippingType.ChangeStatus(id, 0);
                 TempData["MessageType"] = (int)MessageType.DeleteSuccess;
             }
             catch (Exception)

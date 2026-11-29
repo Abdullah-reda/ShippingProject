@@ -20,15 +20,18 @@ namespace WebApi.Controllers
         private readonly IJwtService _tokenService;
         private readonly IUserService _userService;
         private readonly IRefreshTokens _RefreshTokenService;
+        private readonly IRefreshTokenRetriver _refreshTokenRetriver;
         private readonly JwtSettings _jwtSettings;
         public AuthController(IJwtService tokenService,
                               IUserService userService,
                               IRefreshTokens refreshTokenService,
+                              IRefreshTokenRetriver refreshTokenRetriver,
                               IOptions<JwtSettings> jwtSettings)
         {
             _tokenService = tokenService;
             _userService = userService;
             _RefreshTokenService = refreshTokenService;
+            _refreshTokenRetriver = refreshTokenRetriver;
             _jwtSettings = jwtSettings.Value;
         }
 
@@ -88,7 +91,7 @@ namespace WebApi.Controllers
             }
 
             // Retrieve the refresh token from the database
-            var storedToken = _RefreshTokenService.GetByToken(refreshToken);
+            var storedToken = _refreshTokenRetriver.GetByToken(refreshToken);
             if (storedToken == null || storedToken.CurrentState==2 || storedToken.Expires < DateTime.UtcNow)
             {
                 return Unauthorized("Invalid or expired refresh token");

@@ -74,7 +74,7 @@ namespace Ui.Areas.admin.Controllers
 
             try
             {
-                _ICity.ChangeStatus(id, Guid.NewGuid());
+                _ICity.ChangeStatus(id, 0);
                 TempData["MessageType"] = (int)MessageType.DeleteSuccess;
             }
             catch (Exception)

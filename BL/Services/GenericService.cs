@@ -74,7 +74,7 @@ namespace BL.Services
         }
 
 
-        public bool ChangeStatus(Guid id, Guid userId,int status = 1)
+        public bool ChangeStatus(Guid id,int status = 1)
         {
             return _repository.ChangeStatus(id, status);
         }

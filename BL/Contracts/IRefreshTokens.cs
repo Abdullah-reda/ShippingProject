@@ -8,7 +8,6 @@ namespace BL.Contracts
 {
     public interface IRefreshTokens : IGenericService<TbRefreshTokens, RefreshTokenDto>
     {
-        public RefreshTokenDto GetByToken(string token);
         public bool Refresh(RefreshTokenDto tokenDto);
     }
 }

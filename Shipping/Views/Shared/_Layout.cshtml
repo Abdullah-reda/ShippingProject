@@ -126,7 +126,7 @@
                                 <a href="services.html">Services</a>
                             </li>
                             <li>
-                                <a href="create-shipping.html">Shipping</a>
+                                <a asp-controller="Shipment" asp-action="Create">Shipping</a>
                             </li>
                             <li>
                                 <a href="blog.html">Blog</a>
@@ -268,5 +268,7 @@
 
     <!-- Active JS -->
     <script src="~/FrontEnd/assets/js/active.js"></script>
+
+    @RenderSection("Scripts", required: false)
 </body>
 </html>

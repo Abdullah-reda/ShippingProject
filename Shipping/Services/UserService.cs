@@ -11,13 +11,15 @@ namespace Ui.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IRefreshTokenRetriver _refreshTokenRetriver;
 
         public UserService(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager,
-            IHttpContextAccessor accessor)
+            IHttpContextAccessor accessor, IRefreshTokenRetriver refreshTokenRetriver)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _httpContextAccessor = accessor;
+            _refreshTokenRetriver = refreshTokenRetriver;
         }
 
         public async Task<UserResultDto> RegisterAsync(UserDto registerDto)
@@ -114,13 +116,14 @@ namespace Ui.Services
             {
                 Id = Guid.Parse(u.Id),
                 Email = u.Email,
-            });
+            }); 
         }
 
         public Guid GetLoggedInUser()
         {
-            var userId = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
-            return Guid.TryParse(userId, out var id) ? id : Guid.Empty;
+            var refreshToken = _httpContextAccessor.HttpContext?.Request?.Cookies["RefreshToken"];
+            var refreshTokenData = _refreshTokenRetriver.GetByToken(refreshToken);
+            return Guid.TryParse(refreshTokenData.UserId, out var id) ? id : Guid.Empty;
         }
     }
 

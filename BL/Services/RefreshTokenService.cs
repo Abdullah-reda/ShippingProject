@@ -22,12 +22,6 @@ namespace BL.Services
             _repo = repository;
             _mapper = mapper;
         }
-        public RefreshTokenDto GetByToken(string token)
-        {
-            var refreshToken = _repo.GetFirstOrDefault(a => a.Token == token);
-            return _mapper.Map<TbRefreshTokens, RefreshTokenDto>(refreshToken);
-        }
-
         public bool Refresh(RefreshTokenDto tokenDto)
         {
             var tokenList = _repo.GetList(a => a.UserId == tokenDto.UserId && a.CurrentState == 1);

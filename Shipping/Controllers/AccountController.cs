@@ -65,6 +65,13 @@ namespace Ui.Controllers
                     Expires = DateTime.UtcNow.AddMinutes(15)  // Adjust token expiry based on your needs
                 });
 
+                Response.Cookies.Append("RefreshToken", apiResult?.RefreshToken, new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    Expires = DateTime.UtcNow.AddDays(7)  // Adjust refresh token expiry based on your needs
+                });
+
                 var dbUser = await _userService.GetUserByEmailAsync(userloginDto.Email);
 
                 if (dbUser.Role.ToLower() == "admin")

@@ -62,7 +62,7 @@ namespace WebApi.Controllers
             }
         }
 
-        [HttpGet("GetByCountry{id}")]
+        [HttpGet("GetByCountry/{id}")]
         public ActionResult<ApiResponse<List<CityDto>>> GetByCountry(Guid id)
         {
             try

@@ -18,6 +18,6 @@ namespace BL.Contracts
 
         bool Update(DTO entity, Guid userId);
 
-        bool ChangeStatus(Guid id, Guid userId, int status = 1);
+        bool ChangeStatus(Guid id, int status = 1);
     }
 }

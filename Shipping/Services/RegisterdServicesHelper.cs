@@ -80,6 +80,7 @@ namespace UI.Services
             builder.Services.AddScoped<IRateCalculator, RateCalculatorService>();
             builder.Services.AddScoped<ITrackingNumberCreator, TrackingNumberCreatorService>();
             builder.Services.AddScoped<IRefreshTokens, RefreshTokenService>();
+            builder.Services.AddScoped<IRefreshTokenRetriver, RefreshTokenRetriverService>();
 
             builder.Services.AddAutoMapper(cfg =>
             {
