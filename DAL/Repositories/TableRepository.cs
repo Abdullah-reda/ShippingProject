@@ -10,6 +10,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
+using DAL.Models;
 
 namespace DAL.Repositories
 {
@@ -135,7 +136,7 @@ namespace DAL.Repositories
                 var entity = GetById(Id);
                 if (entity != null)
                 {
-                    entity.CurrentState = 0;
+                    entity.CurrentState = status;
                     _context.SaveChanges();
                     return true;
                 }
@@ -160,11 +161,116 @@ namespace DAL.Repositories
             }
         }
 
-        public List<T> GetList(Expression<Func<T, bool>> filter)
+        public async Task<List<T>> GetList(Expression<Func<T, bool>> filter)
         {
             try
             {
-                return _dbSet.Where(filter).AsNoTracking().ToList();
+                return await _dbSet.Where(filter).AsNoTracking().ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new DataAccessException(ex, "", _logger);
+            }
+        }
+
+        // Method to get a list of records based on a filter
+
+        public async Task<List<TResult>> GetList<TResult>(
+            Expression<Func<T, bool>>? filter = null,
+            Expression<Func<T, TResult>>? selector = null,
+            Expression<Func<T, object>>? orderBy = null,
+            bool isDescending = false,
+            params Expression<Func<T, object>>[] includers)
+        {
+            try
+            {
+                IQueryable<T> query = _dbSet.AsQueryable();
+
+                // Apply includes
+                foreach (var include in includers)
+                    query = query.Include(include);
+
+                // Apply filter
+                if (filter != null)
+                    query = query.Where(filter);
+
+                // Apply ordering
+                if (orderBy != null)
+                    query = isDescending
+                        ? query.OrderByDescending(orderBy)
+                        : query.OrderBy(orderBy);
+
+                query = query.AsNoTracking();
+
+                // Apply projection
+                if (selector != null)
+                    return await query.Select(selector).ToListAsync();
+
+                return await query.Cast<TResult>().ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                throw new DataAccessException(ex, "", _logger); // Or your custom exception
+            }
+        }
+
+        public async Task<PagedResult<TResult>> GetPagedList<TResult>(
+        int pageNumber,
+        int pageSize,
+        Expression<Func<T, bool>>? filter = null,
+        Expression<Func<T, TResult>>? selector = null,
+        Expression<Func<T, object>>? orderBy = null,
+        bool isDescending = false,
+        params Expression<Func<T, object>>[] includers)
+        {
+            try
+            {
+                IQueryable<T> query = _dbSet.AsQueryable();
+
+                // Apply includes
+                foreach (var include in includers)
+                    query = query.Include(include);
+
+                // Apply filter
+                if (filter != null)
+                    query = query.Where(filter);
+
+                // Total count before pagination
+                int totalCount = await query.CountAsync();
+
+                // Apply ordering
+                if (orderBy != null)
+                {
+                    query = isDescending
+                        ? query.OrderByDescending(orderBy)
+                        : query.OrderBy(orderBy);
+                }
+
+                query = query.AsNoTracking();
+
+                // Apply paging
+                query = query
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize);
+
+                // Apply projection
+                List<TResult> items;
+                if (selector != null)
+                    items = await query.Select(selector).ToListAsync();
+                else
+                    items = await query.Cast<TResult>().ToListAsync();
+
+                // Calculate total pages
+                int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+
+                return new PagedResult<TResult>
+                {
+                    Items = items,
+                    PageNumber = pageNumber,
+                    PageSize = pageSize,
+                    TotalCount = totalCount,
+                    TotalPages = totalPages
+                };
             }
             catch (Exception ex)
             {

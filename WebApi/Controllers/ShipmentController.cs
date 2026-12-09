@@ -74,11 +74,11 @@ namespace WebApi.Controllers
         }
 
         // POST api/<ShipmentController>
-        [HttpPost]
-        public void Post([FromBody] string value)
-        {
+        //[HttpPost]
+        //public void Post([FromBody] string value)
+        //{
 
-        }
+        //}
 
         [HttpPost("Create")]
         public IActionResult Create([FromBody] ShippmentDto data)
@@ -113,25 +113,15 @@ namespace WebApi.Controllers
             {
                 var result = _shipment.Edit(data);
 
-                return Ok(ApiResponse<object>.SuccessResponse(result, "Shipment created successfully."));
+                return Ok(ApiResponse<object>.SuccessResponse(result, "Shipment edited successfully."));
             }
             catch (Exception ex)
             {
                 var errors = new List<string> { ex.Message };
-                return StatusCode(500, ApiResponse<string>.FailResponse("An error occurred while creating the shipment.", errors));
+                return StatusCode(500, ApiResponse<string>.FailResponse("An error occurred while editing the shipment.", errors));
             }
+
         }
 
-        // PUT api/<ShipmentController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<ShipmentController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
     }
 }

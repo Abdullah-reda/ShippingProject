@@ -56,7 +56,16 @@ namespace WebApi.Services
 
         public async Task<UserResultDto> LoginAsync(LoginDto loginDto)
         {
-            var result = await _signInManager.PasswordSignInAsync(loginDto.Email, loginDto.Password, false, false);
+            var result = await _signInManager.PasswordSignInAsync( loginDto.Email, loginDto.Password, isPersistent: false,lockoutOnFailure: true);
+
+            if (result.IsLockedOut)
+            {
+                return new UserResultDto
+                {
+                    Success = false,
+                    Errors = new[] { "Your account is locked. Please try again in 5 minutes." }
+                };
+            }
 
             if (!result.Succeeded)
             {
@@ -67,8 +76,11 @@ namespace WebApi.Services
                 };
             }
 
-            // Generate token (if needed) or return success
-            return new UserResultDto { Success = true, Token = "DummyTokenForNow" };
+            return new UserResultDto
+            {
+                Success = true,
+                Token = "DummyTokenForNow"
+            };
         }
 
         public async Task LogoutAsync()

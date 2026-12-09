@@ -52,7 +52,10 @@ namespace WebApi.Controllers
             var userResult = await _userService.LoginAsync(request);
             if (!userResult.Success)
             {
-                return Unauthorized("Invalid credentials");
+                var message = userResult.Errors?.FirstOrDefault()
+                    ?? "Invalid login attempt.";
+
+                return Unauthorized(new { message });
             }
 
 
@@ -70,7 +73,7 @@ namespace WebApi.Controllers
                 CurrentState = 1
             };
 
-            _RefreshTokenService.Refresh(storedToken);
+            await _RefreshTokenService.Refresh(storedToken);
 
             Response.Cookies.Append("RefreshToken", refreshToken, new CookieOptions
             {
@@ -82,7 +85,7 @@ namespace WebApi.Controllers
             return Ok(new { AccessToken = accessToken,RefreshToken= refreshToken });
         }
 
-        [HttpPost("refresh-access-token")]
+        [HttpPost("RefreshAccessToken")]
         public async Task<IActionResult> RefreshAccessToken()
         {
             if (!Request.Cookies.TryGetValue("RefreshToken", out var refreshToken))
@@ -102,6 +105,13 @@ namespace WebApi.Controllers
 
             var newAccessToken = _tokenService.GenerateAccessToken(claims);
 
+            Response.Cookies.Append("AccessToken", newAccessToken, new CookieOptions
+            {
+                HttpOnly = false,
+                Secure = true,
+                Expires = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpiryInMinutes)  // Adjust token expiry based on your needs
+            });
+
             return Ok(new { AccessToken = newAccessToken });
         }
 
@@ -114,7 +124,7 @@ namespace WebApi.Controllers
             }
 
             // Retrieve the refresh token from the database
-            var storedToken = _RefreshTokenService.GetByToken(refreshToken);
+            var storedToken = _refreshTokenRetriver.GetByToken(refreshToken);
             if (storedToken == null || storedToken.CurrentState == 2 || storedToken.Expires < DateTime.UtcNow)
             {
                 return Unauthorized("Invalid or expired refresh token");
@@ -129,7 +139,8 @@ namespace WebApi.Controllers
                 Expires = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpiryInDays),
                 CurrentState = 1
             };
-            _RefreshTokenService.Refresh(newRefreshDto);
+
+            await _RefreshTokenService.Refresh(newRefreshDto);
 
             // Set the new refresh token in the cookies
             Response.Cookies.Append("RefreshToken", newRefreshToken, new CookieOptions
@@ -146,8 +157,9 @@ namespace WebApi.Controllers
         {
             var user = await _userService.GetUserByEmailAsync(email);
             var claims = new[] {
-                new Claim(ClaimTypes.Name, user.Email),
-                new Claim(ClaimTypes.Role, "User")
+              new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+              new Claim(ClaimTypes.Name, user.Email),
+              new Claim(ClaimTypes.Role, "User")
             };
 
             return (claims, user);
@@ -158,8 +170,9 @@ namespace WebApi.Controllers
             var user = await _userService.GetUserByIdAsync(userId);
 
             var claims = new[] {
-                new Claim(ClaimTypes.Name, user.Email),
-                new Claim(ClaimTypes.Role, "User")
+              new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+              new Claim(ClaimTypes.Name, user.Email),
+              new Claim(ClaimTypes.Role, "User")
             };
 
             return claims;

@@ -5,6 +5,9 @@
         const shippmentDto = {
             ShippingDate: new Date().toISOString(),
             PickupDate: new Date(new Date().setDate(new Date().getDate() + 3)).toISOString(),
+            DropoffDate: new Date(new Date().setDate(new Date().getDate() + 6)).toISOString(),
+            ExpectedDeliveryDate: new Date(new Date().setDate(new Date().getDate() + 9)).toISOString(),
+            DeliveryInstructions: null,
 
             SenderId: "00000000-0000-0000-0000-000000000000",
             UserSender: {
@@ -17,7 +20,10 @@
                 Address: $('input[name="Address"]').val(),
                 ContactName: $('input[name="Contact"]').val(),
                 PostalCode: $('input[name="PostalCode"]').val(),
-                AddressLine2: $('input[name="AddressLine2"]').val()
+                AddressLine2: $('input[name="AddressLine2"]').val(),
+                IsDefaultAddress: false,
+                PhoneExtension: null,
+                StateProvince: null
             },
 
             ReceiverId: "00000000-0000-0000-0000-000000000000",
@@ -27,11 +33,15 @@
                 ReceiverName: $('input[name="ReciverName"]').val(),
                 Email: $('input[name="ReciverEmail"]').val(),
                 Phone: $('input[name="ReciverPhone"]').val(),
-                CityId: $('select[name="ReciverCity"]').val(),
+                CityId: $('select[name="ReceiverCity"]').val(),
                 Address: $('input[name="ReciverAddress"]').val(),
                 ContactName: $('input[name="ReciverContact"]').val(),
                 PostalCode: $('input[name="ReciverPostalCode"]').val(),
-                AddressLine2: $('input[name="ReceiverAddressLine2"]').val()
+                AddressLine2: $('input[name="ReceiverAddressLine2"]').val(),
+                IsDefaultAddress: false,
+                PhoneExtension: null,
+                StateProvince: null
+
             },
 
             ShippingTypeId: $('select[name="ShippingType"]').val(),
@@ -54,6 +64,11 @@
         return shippmentDto;
     },
     FillShipmentForm: function (data) {
+        if (!data) {
+            console.error("Cannot fill the shipment form: shipment data is empty.");
+            return;
+        }
+
         this.FormIds = {
             Id: data.Id,
             SenderId: data.UserSender?.Id,
@@ -78,7 +93,7 @@
         $('input[name="ReciverPhone"]').val(data.UserReceiver?.Phone || "");
         //$('select[name="ReciverCity"]').val(data.UserReceiver?.CityId || "");
         $('select[name="ReciverCountry"]').val(data.UserReceiver?.CountryId || "");
-        ManagePageControls.fillCityDropdown('select[name="ReciverCity"]', data.UserReceiver?.CountryId, data.UserReceiver?.CityId);
+        ManagePageControls.fillCityDropdown('select[name="ReceiverCity"]', data.UserReceiver?.CountryId,data.UserReceiver?.CityId);
         $('input[name="ReciverAddress"]').val(data.UserReceiver?.Address || "");
         $('input[name="ReciverContact"]').val(data.UserReceiver?.ContactName || "");
         $('input[name="ReciverPostalCode"]').val(data.UserReceiver?.PostalCode || "");

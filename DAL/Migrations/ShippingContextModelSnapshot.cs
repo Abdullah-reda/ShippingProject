@@ -496,8 +496,8 @@ namespace DAL.Migrations
                     b.Property<Guid>("ShippingTypeId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("TrackingNumber")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<double?>("TrackingNumber")
+                        .HasColumnType("float");
 
                     b.Property<Guid?>("UpdatedBy")
                         .HasColumnType("uniqueidentifier");
@@ -536,7 +536,7 @@ namespace DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("(newid())", "DF_TbShippmentStatus_Id");
 
-                    b.Property<Guid>("CarrierId")
+                    b.Property<Guid?>("CarrierId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CreatedBy")
@@ -1024,7 +1024,6 @@ namespace DAL.Migrations
                     b.HasOne("Domains.TbCarrier", "Carrier")
                         .WithMany("TbShippmentStatuses")
                         .HasForeignKey("CarrierId")
-                        .IsRequired()
                         .HasConstraintName("FK_TbShippmentStatus_TbCarriers");
 
                     b.HasOne("Domains.TbShippment", "Shippment")

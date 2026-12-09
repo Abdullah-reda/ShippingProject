@@ -54,7 +54,20 @@ namespace Ui.Services
 
         public async Task<UserResultDto> LoginAsync(LoginDto loginDto)
         {
-            var result = await _signInManager.PasswordSignInAsync(loginDto.Email, loginDto.Password, false, false);
+            var result = await _signInManager.PasswordSignInAsync(
+                loginDto.Email,
+                loginDto.Password,
+                isPersistent: true,
+                lockoutOnFailure: true);
+
+            if (result.IsLockedOut)
+            {
+                return new UserResultDto
+                {
+                    Success = false,
+                    Errors = new[] { "Your account is locked. Please try again in 5 minutes." }
+                };
+            }
 
             if (!result.Succeeded)
             {
@@ -65,8 +78,11 @@ namespace Ui.Services
                 };
             }
 
-            // Generate token (if needed) or return success
-            return new UserResultDto { Success = true, Token = "DummyTokenForNow" };
+            return new UserResultDto
+            {
+                Success = true,
+                Token = "DummyTokenForNow"
+            };
         }
 
         public async Task LogoutAsync()
@@ -121,9 +137,8 @@ namespace Ui.Services
 
         public Guid GetLoggedInUser()
         {
-            var refreshToken = _httpContextAccessor.HttpContext?.Request?.Cookies["RefreshToken"];
-            var refreshTokenData = _refreshTokenRetriver.GetByToken(refreshToken);
-            return Guid.TryParse(refreshTokenData.UserId, out var id) ? id : Guid.Empty;
+            var userId = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+            return Guid.TryParse(userId, out var id) ? id : Guid.Empty;
         }
     }
 

@@ -18,6 +18,7 @@ namespace BL.Dtos
         public string Phone { get; set; } = null!;
 
         public Guid CityId { get; set; }
+        public Guid CountryId { get; set; }
 
         public string Address { get; set; } = null!;
 

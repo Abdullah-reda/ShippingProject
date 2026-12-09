@@ -22,16 +22,17 @@ namespace BL.Services
             _repo = repository;
             _mapper = mapper;
         }
-        public bool Refresh(RefreshTokenDto tokenDto)
+        public async Task<bool> Refresh(RefreshTokenDto tokenDto)
         {
-            var tokenList = _repo.GetList(a => a.UserId == tokenDto.UserId && a.CurrentState == 1);
+            var tokenList = await _repo.GetList(a => a.UserId == tokenDto.UserId && a.CurrentState == 1);
             foreach (var dbToken in tokenList)
             {
                 _repo.ChangeStatus(dbToken.Id, 2);
             }
 
-            var dbTokens = _mapper.Map<RefreshTokenDto, TbRefreshTokens>(tokenDto);
-            _repo.Add(dbTokens);
+            //var dbTokens = _mapper.Map<RefreshTokenDto, TbRefreshTokens>(tokenDto);
+            //_repo.Add(dbTokens);
+            Add(tokenDto);
             return true;
         }
     }

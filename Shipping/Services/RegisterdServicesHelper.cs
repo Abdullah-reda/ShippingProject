@@ -31,6 +31,7 @@ namespace UI.Services
                 options.User.RequireUniqueEmail = true;
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                options.Lockout.AllowedForNewUsers = true;
             })
               .AddEntityFrameworkStores<ShippingContext>()
               .AddDefaultTokenProviders();
@@ -40,8 +41,9 @@ namespace UI.Services
                 options.LoginPath = "/Account/Login";
                 options.AccessDeniedPath = "/Account/AccessDenied";
                 options.Cookie.HttpOnly = true;
-                options.ExpireTimeSpan = TimeSpan.FromHours(8);
+                options.ExpireTimeSpan = TimeSpan.FromDays(7);
                 options.SlidingExpiration = true;
+                options.Cookie.IsEssential = true;
             });
 
             builder.Services.AddHttpClient("ApiClient", client =>
@@ -70,7 +72,7 @@ namespace UI.Services
             builder.Services.AddScoped<IPaymentMethod, PaymentMethodService>();
             builder.Services.AddScoped<ISetting, SettingService>();
             builder.Services.AddScoped<IShippment, ShipmentService>();
-            builder.Services.AddScoped<IShippmentStatus, ShippmentStatusService>();
+            builder.Services.AddScoped<IShipmentStatus, ShipmentStatusService>();
             builder.Services.AddScoped<ISubscriptionPackage, SubscriptionPackageService>();
             builder.Services.AddScoped<IUserReceiver, UserReceiverService>();
             builder.Services.AddScoped<IUserSebder, UserSebderService>();
@@ -81,6 +83,7 @@ namespace UI.Services
             builder.Services.AddScoped<ITrackingNumberCreator, TrackingNumberCreatorService>();
             builder.Services.AddScoped<IRefreshTokens, RefreshTokenService>();
             builder.Services.AddScoped<IRefreshTokenRetriver, RefreshTokenRetriverService>();
+
 
             builder.Services.AddAutoMapper(cfg =>
             {

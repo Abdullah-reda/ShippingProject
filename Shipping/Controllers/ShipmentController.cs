@@ -1,10 +1,12 @@
 ﻿
 using BL.Contract.Shipment;
 using BL.Contracts.Shipment;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ui.Controllers
 {
+    [Authorize]
     public class ShipmentController : Controller
     {
         private readonly ILogger<ShipmentController> _logger;
@@ -24,11 +26,12 @@ namespace Ui.Controllers
             return View();
         }
 
-        //public async Task<IActionResult> List(int page=1)
-        //{
-        //    var shipments = await _IShipment.GetShipments(page,10);
-        //    return View(shipments);
-        //}
+
+        public async Task<IActionResult> List(int page = 1)
+        {
+            var shipments = await _IShipment.GetShipments(page, 10);
+            return View(shipments);
+        }
 
         public IActionResult Show(Guid id)
         {

@@ -13,14 +13,20 @@ function LoadShipmentById(id) {
     ShipmentService.GetById(
         id,
         function (response) {
+            const shipment = response?.Data;
+            if (!response?.Success || !shipment) {
+                const message = response?.Message || "Shipment was not found.";
+                console.error("Unable to load shipment:", response);
+                alert(message);
+                return;
+            }
 
-            console.log("data return success")
-            ShipmentService.FillShipmentForm(response.Data);
+            ShipmentService.FillShipmentForm(shipment);
 
         },
         function (error) {
             console.error("API Error", error);
-            alert("فشل في تحميل بيانات الشحنة");
+            alert(error?.responseJSON?.Message || "فشل في تحميل بيانات الشحنة");
         }
     );
 }

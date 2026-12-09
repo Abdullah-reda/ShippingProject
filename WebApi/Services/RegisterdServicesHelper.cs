@@ -33,6 +33,7 @@ namespace WebApi.Services
                 options.User.RequireUniqueEmail = true;
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                options.Lockout.AllowedForNewUsers = true;
             })
               .AddEntityFrameworkStores<ShippingContext>()
               .AddDefaultTokenProviders();
@@ -97,6 +98,7 @@ namespace WebApi.Services
 
             builder.Services.AddScoped(typeof(ITableRepository<>), typeof(TableRepository<>));
             builder.Services.AddScoped(typeof(IViewRepository<>), typeof(ViewRepository<>));
+            builder.Services.AddScoped<IJwtService, JwtService>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IShippingType, ShippingTypeService>();
             builder.Services.AddScoped<ICity, CityService>();
@@ -105,7 +107,7 @@ namespace WebApi.Services
             builder.Services.AddScoped<IPaymentMethod, PaymentMethodService>();
             builder.Services.AddScoped<ISetting, SettingService>();
             builder.Services.AddScoped<IShippment, ShipmentService>();
-            builder.Services.AddScoped<IShippmentStatus, ShippmentStatusService>();
+            builder.Services.AddScoped<IShipmentStatus, ShipmentStatusService>();
             builder.Services.AddScoped<ISubscriptionPackage, SubscriptionPackageService>();
             builder.Services.AddScoped<IUserReceiver, UserReceiverService>();
             builder.Services.AddScoped<IUserSebder, UserSebderService>();

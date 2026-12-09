@@ -80,7 +80,13 @@ namespace Ui.Controllers
                     return RedirectToRoute(new { controller = "Home", action = "Index" });
             }
             else
-                return View();
+            {
+                var message = result.Errors?.FirstOrDefault()
+                    ?? "Invalid login attempt.";
+
+                ModelState.AddModelError(string.Empty, message);
+                return View(userloginDto);
+            }
         }
 
         [HttpPost]
@@ -97,7 +103,7 @@ namespace Ui.Controllers
             if (result.Success)
             {
 
-                return RedirectToAction("Login");
+                return RedirectToRoute(new { controller = "Account", action = "Login" });
             }
             else
                 return View();

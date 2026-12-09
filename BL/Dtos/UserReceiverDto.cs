@@ -24,7 +24,7 @@ namespace BL.Dtos
         [Required(ErrorMessage = "Phone is required")]
         [Phone(ErrorMessage = "Invalid Phone Number")]
         public string Phone { get; set; } = null!;
-
+        public Guid CountryId { get; set; }
         public Guid CityId { get; set; }
 
         [Required(ErrorMessage = "Address is required", AllowEmptyStrings = false)]
