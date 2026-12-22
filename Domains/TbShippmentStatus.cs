@@ -12,7 +12,5 @@ public partial class TbShippmentStatus : BaseTable
 
     public Guid? CarrierId { get; set; }
 
-    public virtual TbCarrier Carrier { get; set; } = null!;
-
     public virtual TbShippment? Shippment { get; set; }
 }

@@ -4,6 +4,7 @@
     GetModel: function () {
         const shippmentDto = {
             ShippingDate: new Date().toISOString(),
+            DelivryDate: new Date(new Date().setDate(new Date().getDate() + 2)).toISOString(),
             PickupDate: new Date(new Date().setDate(new Date().getDate() + 3)).toISOString(),
             DropoffDate: new Date(new Date().setDate(new Date().getDate() + 6)).toISOString(),
             ExpectedDeliveryDate: new Date(new Date().setDate(new Date().getDate() + 9)).toISOString(),
@@ -60,6 +61,17 @@
             TrackingNumber: null,
             ReferenceId: null
         };
+
+        switch (this.FormIds.CurrentState)
+        {
+            case 2:
+               shippmentDto.CarrierId = $('select[name="DeliveryManId"]').val() || null;
+                break;
+            case 3:
+               shippmentDto.DeliveryDate = $('input[name="DelivryDate"]').val() || null;
+                break;
+        }
+
         console.log(shippmentDto);
         return shippmentDto;
     },
@@ -74,7 +86,8 @@
             SenderId: data.UserSender?.Id,
             ReciverId: data.UserReceiver?.Id,
             TrackingNumber: data.TrackingNumber,
-            ShippingRate: data.ShippingRate
+            ShippingRate: data.ShippingRate,
+            CurrentState: data.CurrentState
         };
         $('input[name="SenderName"]').val(data.UserSender?.SenderName || "");
         $('input[name="Email"]').val(data.UserSender?.Email || "");
@@ -112,6 +125,26 @@
         // Dates
         $('input[name="ShippingDate"]').val(new Date(data.ShippingDate).toISOString().split("T")[0]);
         $('input[name="DelivryDate"]').val(new Date(data.PickupDate).toISOString().split("T")[0]);
+
+         switch (this.FormIds.CurrentState) {
+             case 1:
+                 console.log("log Button before send");
+                 $("#mainButton").val("Approve");
+                 break;
+             case 2:
+                 console.log("log Button before send");
+                 $("#deliveryManWrapper").show();
+                 $("#mainButton").val("Ready For Ship");
+                 break;
+             case 3:
+                 $("#deliveryDateWrapper").show();
+                 $("#mainButton").val("Shipped");
+                 break;
+             case 4:
+                 $("#mainButton").val("Delivred");
+                 $("#secandryButton").show();
+                 break;
+         }
     },
 
     SaveShippment: function () {
@@ -133,6 +166,23 @@
         console.log("log data before send");
         console.log(data);
         ApiClient.post("/api/Shipment/Edit", data,
+            function (data) { }, function (xhr) {
+                console.error("API Error:", xhr.responseJSON);
+            });
+    },
+    ChangeStatus: function (status) {
+        let data = ShipmentService.GetModel();
+        data.Id = this.FormIds.Id;
+        data.SenderId = this.FormIds.SenderId;
+        data.ReceiverId = this.FormIds.ReciverId;
+        data.TrackingNumber = this.FormIds.TrackingNumber;
+        data.ShippingRate = this.FormIds.ShippingRate;
+
+        data.CurrentState = status;
+        console.log(data.CurrentState);
+        console.log("log data before send");
+        console.log(data);
+        ApiClient.post("/api/Shipment/ChangeStatus", data,
             function (data) { }, function (xhr) {
                 console.error("API Error:", xhr.responseJSON);
             });

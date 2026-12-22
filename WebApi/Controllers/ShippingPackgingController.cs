@@ -21,13 +21,13 @@ namespace WebApi.Controllers
 
         // GET: api/<ShippingPackgingController>
         [HttpGet]
-        public ActionResult<ApiResponse<List<PackageTypeDto>>> Get()
+        public async Task<ActionResult<ApiResponse<List<PackageTypeDto>>>> Get()
         {
             try
             {
-                var data = _packageType.GetAll().ToList();
+                var data = await _packageType.GetAll();
 
-                return Ok(ApiResponse<List<PackageTypeDto>>.SuccessResponse(data));
+                return Ok(ApiResponse<IEnumerable<PackageTypeDto>>.SuccessResponse(data));
             }
             catch (DataAccessException daEx)
             {
@@ -44,11 +44,11 @@ namespace WebApi.Controllers
 
         // GET api/<packageTypeController>/5
         [HttpGet("{id}")]
-        public ActionResult<ApiResponse<PackageTypeDto>> Get(Guid id)
+        public async Task<ActionResult<ApiResponse<PackageTypeDto>>> Get(Guid id)
         {
             try
             {
-                var data = _packageType.GetById(id);
+                var data = await _packageType.GetById(id);
 
                 return Ok(ApiResponse<PackageTypeDto>.SuccessResponse(data));
             }

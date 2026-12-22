@@ -14,7 +14,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace BL.Services
+namespace BL.Services.Shipment.ManageState
 {
     public class ShipmentStatusService : GenericService<TbShippmentStatus, ShippmentStatusDto>, IShipmentStatus
     {
@@ -31,5 +31,15 @@ namespace BL.Services
             _userService = userService;
         }
 
+        public async Task<(bool, Guid)> Add(Guid shipmentId, ShipmentStatusEnum status)
+        {
+            ShippmentStatusDto oStatus = new ShippmentStatusDto();
+            oStatus.ShippmentId = shipmentId;
+            oStatus.CurrentState = (int)status;
+            var dbObject = _mapper.Map<ShippmentStatusDto, TbShippmentStatus>(oStatus);
+            dbObject.CreatedBy = _userService.GetLoggedInUser();
+            dbObject.CurrentState = 1;
+            return await _repo.Add(dbObject);
+        }
     }
 }

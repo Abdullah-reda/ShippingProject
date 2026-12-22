@@ -17,7 +17,7 @@ public partial class TbShippment : BaseTable
     public Guid? PackageTypeId { get; set; }
 
     public DateTime? PickupDate { get; set; }
-
+    public DateTime? DelivryDate { get; set; }
     public DateTime? DropoffDate { get; set; }
 
     public DateTime? ExpectedDeliveryDate { get; set; }
@@ -45,6 +45,7 @@ public partial class TbShippment : BaseTable
     public double? TrackingNumber { get; set; }
 
     public Guid? ReferenceId { get; set; }
+    public Guid? CarrierId { get; set; }
 
     public virtual TbPaymentMethod? PaymentMethod { get; set; }
 
@@ -55,6 +56,7 @@ public partial class TbShippment : BaseTable
     public virtual TbShippingType ShippingType { get; set; } = null!;
 
     public virtual TbPackageType? PackageType { get; set; }
+    public virtual TbCarrier Carrier { get; set; } = null!;
 
     public virtual ICollection<TbShippmentStatus> TbShippmentStatuses { get; set; } = new List<TbShippmentStatus>();
 }

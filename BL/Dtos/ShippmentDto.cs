@@ -13,11 +13,10 @@ namespace BL.Dtos
         public Guid ReceiverId { get; set; }
         public Guid SenderId { get; set; }
         public Guid ShippingTypeId { get; set; }
-
         public Guid? PackageTypeId { get; set; }
-
+        public Guid? CarrierId { get; set; }
         public DateTime? PickupDate { get; set; }
-
+        public DateTime? DelivryDate { get; set; }
         public DateTime? DropoffDate { get; set; }
 
         public DateTime? ExpectedDeliveryDate { get; set; }

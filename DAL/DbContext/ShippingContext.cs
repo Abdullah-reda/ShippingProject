@@ -179,6 +179,12 @@ namespace DAL.DbContext
                     .HasForeignKey(d => d.ShippingTypeId)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_TbShippments_TbShippingTypes");
+
+                entity.HasOne(d => d.Carrier).WithMany(p => p.TbShipments)
+                   .HasForeignKey(d => d.CarrierId)
+                   .OnDelete(DeleteBehavior.ClientSetNull)
+                   .HasConstraintName("FK_TbShipmentStatus_TbCarriers");
+
             });
 
             modelBuilder.Entity<TbShippmentStatus>(entity =>
@@ -188,11 +194,6 @@ namespace DAL.DbContext
                 entity.Property(e => e.Id).HasDefaultValueSql("(newid())", "DF_TbShippmentStatus_Id");
                 entity.Property(e => e.CreatedDate).HasColumnType("datetime");
                 entity.Property(e => e.UpdatedDate).HasColumnType("datetime");
-
-                entity.HasOne(d => d.Carrier).WithMany(p => p.TbShippmentStatuses)
-                    .HasForeignKey(d => d.CarrierId)
-                    .OnDelete(DeleteBehavior.ClientSetNull)
-                    .HasConstraintName("FK_TbShippmentStatus_TbCarriers");
 
                 entity.HasOne(d => d.Shippment).WithMany(p => p.TbShippmentStatuses)
                     .HasForeignKey(d => d.ShippmentId)

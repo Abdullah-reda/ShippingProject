@@ -9,15 +9,15 @@ namespace BL.Contracts
     where T : BaseTable
     where DTO : BaseDto
     {
-        IEnumerable<DTO> GetAll();
+        Task<List<DTO>> GetAll();
 
-        DTO? GetById(Guid id);
+        Task<DTO?> GetById(Guid id);
 
-        bool Add(DTO entity);
+        Task< bool> Add(DTO entity);
         bool Add(DTO entity, out Guid id);
 
-        bool Update(DTO entity, Guid userId);
+        Task<bool> Update(DTO entity, Guid userId);
 
-        bool ChangeStatus(Guid id, int status = 1);
+        Task<bool> ChangeStatus(Guid id, int status = 1); 
     }
 }

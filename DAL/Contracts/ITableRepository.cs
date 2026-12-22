@@ -10,13 +10,14 @@ namespace DAL.Contracts
 {
     public interface ITableRepository<T> where T : class
     {
-        IEnumerable<T> GetAll();
-        T? GetById(Guid id);
-        bool Add(T entity);
+        Task<List<T>> GetAll();
+        Task<T?> GetById(Guid id);
+        Task<(bool, Guid)> Add(T entity);
         bool Add(T entity, out Guid id);
-        bool Update(T entity);
-        bool Delete(Guid id);
-        bool ChangeStatus(Guid id, int status = 1);
+        Task<bool> Update(T entity);
+        Task<bool> Update(Guid id, Action<T> updateAction);
+        Task<bool> Delete(Guid id);
+        Task<bool> ChangeStatus(Guid id, int status = 1);
         T GetFirstOrDefault(Expression<Func<T, bool>> filter);
         Task<List<T>> GetList(Expression<Func<T, bool>> filter);
         Task<List<TResult>> GetList<TResult>(

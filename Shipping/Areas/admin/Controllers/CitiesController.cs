@@ -24,14 +24,14 @@ namespace Ui.Areas.admin.Controllers
             return View(data);
         }
 
-        public IActionResult Edit(Guid? Id)
+        public async Task<IActionResult> Edit(Guid? Id)
         {
             TempData["MessageType"] = null;
             var data=new BL.Dtos.CityDto();
             LoadCountries();
             if (Id != null)
             {
-                data = _ICity.GetById((Guid)Id);
+                data = await _ICity.GetById((Guid)Id);
             }
             return View(data);
         }
@@ -85,9 +85,9 @@ namespace Ui.Areas.admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        void LoadCountries()
+        async Task LoadCountries()
         {
-            ViewBag.Countries = _ICountry.GetAll() ?? Enumerable.Empty<CountryDto>();
+            ViewBag.Countries = await _ICountry.GetAll() ?? Enumerable.Empty<CountryDto>();
         }
     }
 }

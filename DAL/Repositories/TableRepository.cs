@@ -26,11 +26,11 @@ namespace DAL.Repositories
             _logger = logger;
         }
 
-        public IEnumerable<T> GetAll()
+        public async Task<List<T>> GetAll()
         {
             try
             {
-                return _dbSet.Where(x => x.CurrentState > 0).ToList();
+                return await _dbSet.Where(x => x.CurrentState > 0).ToListAsync();
             }
             catch (Exception ex)
             {
@@ -38,34 +38,29 @@ namespace DAL.Repositories
             }
         }
 
-        public T? GetById(Guid id)
+        public async Task<T?> GetById(Guid id)
         {
             try
             {
-                return _dbSet.Where(a => a.Id == id).FirstOrDefault();
+                return await _dbSet.FirstOrDefaultAsync(a => a.Id == id);
             }
             catch (Exception ex)
             {
                 throw new DataAccessException(ex, "", _logger);
-                
             }
         }
-
-        public bool Add(T entity)
+        public async Task<(bool, Guid)> Add(T entity)
         {
             try
             {
                 entity.CreatedDate = DateTime.Now;
-                entity.CurrentState = 1;
-                _dbSet.Add(entity);
-                _context.SaveChanges();
-
-                return true;
+                await _dbSet.AddAsync(entity);
+                await _context.SaveChangesAsync();
+                return (true, entity.Id);
             }
             catch (Exception ex)
             {
                 throw new DataAccessException(ex, "", _logger);
-
             }
         }
         public bool Add(T entity, out Guid id)
@@ -83,11 +78,11 @@ namespace DAL.Repositories
                 throw new DataAccessException(ex, "", _logger);
             }
         }
-        public bool Update(T entity)
+        public async Task<bool> Update(T entity)
         {
             try
             {
-                var dbEntity = GetById(entity.Id);
+                var dbEntity = await GetById(entity.Id);
 
                 if (dbEntity == null)
                     return false;
@@ -110,11 +105,32 @@ namespace DAL.Repositories
                 throw new DataAccessException(ex, "", _logger);
             }
         }
-        public bool Delete(Guid id)
+
+        public async Task<bool> Update(Guid id, Action<T> updateAction)
         {
             try
             {
-                var entity = GetById(id);
+                var entity = await GetById(id);
+                if (entity == null)
+                    return false;
+
+                updateAction(entity);
+
+                _context.Entry(entity).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new DataAccessException(ex, "", _logger);
+            }
+        }
+
+        public async Task<bool> Delete(Guid id)
+        {
+            try
+            {
+                var entity = await GetById(id);
                 if (entity == null)
                     return false;
 
@@ -129,15 +145,15 @@ namespace DAL.Repositories
 
             }
         }
-        public bool ChangeStatus(Guid Id, int status)
+        public async Task<bool> ChangeStatus(Guid Id, int status)
         {
             try
             {
-                var entity = GetById(Id);
+                var entity = await GetById(Id);
                 if (entity != null)
                 {
                     entity.CurrentState = status;
-                    _context.SaveChanges();
+                    await _context.SaveChangesAsync();
                     return true;
                 }
 

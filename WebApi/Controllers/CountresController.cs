@@ -19,13 +19,13 @@ namespace WebApi.Controllers
         }
         // GET: api/<countryController>
         [HttpGet]
-        public ActionResult<ApiResponse<List<CountryDto>>> Get()
+        public async Task<ActionResult<ApiResponse<List<CountryDto>>>> Get()
         {
             try
             {
-                var data = _country.GetAll().ToList();
+                var data = await _country.GetAll();
 
-                return Ok(ApiResponse<List<CountryDto>>.SuccessResponse(data));
+                return Ok(ApiResponse<IEnumerable<CountryDto>>.SuccessResponse(data));
             }
             catch(DataAccessException daEx)
             {
@@ -42,11 +42,11 @@ namespace WebApi.Controllers
 
         // GET api/<countryController>/5
         [HttpGet("{id}")]
-        public ActionResult<ApiResponse<CountryDto>> Get(Guid id)
+        public async Task<ActionResult<ApiResponse<CountryDto>>> Get(Guid id)
         {
             try
             {
-                var data = _country.GetById(id);
+                var data = await _country.GetById(id);
 
                 return Ok(ApiResponse<CountryDto>.SuccessResponse(data));
             }

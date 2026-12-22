@@ -11,7 +11,7 @@ namespace BL.Services
 {
     public class GenericService<T, DTO> : IGenericService<T, DTO> where T : BaseTable where DTO : BaseDto   
     {
-        private readonly ITableRepository<T> _repository;
+        private readonly ITableRepository<T> _repository; 
         private readonly IMapper _mapper;
         private readonly IUnitOfWork _UnitOfWork;
         private readonly IUserService _userService;
@@ -31,24 +31,25 @@ namespace BL.Services
             _userService = userService;
         }
 
-        public IEnumerable<DTO> GetAll()
+        public async Task<List<DTO>> GetAll()
         {
-            var list = _repository.GetAll();
-            return _mapper.Map<IEnumerable<T>, IEnumerable<DTO>>(list).ToList();
-        }       
+            var list = await _repository.GetAll();
+            return _mapper.Map<List<T>, List<DTO>>(list);
+        }
 
-        public DTO? GetById(Guid id)
+        public async Task<DTO?> GetById(Guid id)
         {
-            var entity = _repository.GetById(id);
+            var entity = await _repository.GetById(id);
             return _mapper.Map<T, DTO>(entity);
         }
 
-        public bool Add(DTO entity)
+        public async Task<bool> Add(DTO entity) 
         {
             var dbObject = _mapper.Map<DTO, T>(entity);
             dbObject.CreatedBy = _userService.GetLoggedInUser();
             dbObject.CurrentState = 1;
-            return _repository.Add(dbObject);
+            var (success, id) = await _repository.Add(dbObject);
+            return success;
         }
 
         public bool Add(DTO entity, out Guid id)
@@ -59,9 +60,9 @@ namespace BL.Services
             return _repository.Add(dbObject, out id);
         }
 
-        public bool Update(DTO dto, Guid userId)
+        public async Task<bool> Update(DTO dto, Guid userId)
         {
-            var dbEntity = _repository.GetById(dto.Id);
+            var dbEntity = await _repository.GetById(dto.Id);
 
             if (dbEntity == null)
                 return false;
@@ -70,13 +71,13 @@ namespace BL.Services
 
             dbEntity.UpdatedBy = userId;
 
-            return _repository.Update(dbEntity);
+            return await _repository.Update(dbEntity);
         }
 
 
-        public bool ChangeStatus(Guid id,int status = 1)
+        public async Task<bool> ChangeStatus(Guid id, int status = 1)
         {
-            return _repository.ChangeStatus(id, status);
+            return await _repository.ChangeStatus(id, status);
         }
     }
 }

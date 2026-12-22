@@ -9,6 +9,9 @@
     // تعبئة أنواع التغليف
     ManagePageControls.fillShippingPackgingDropdown('select[name="PackageType"]');
 
+    // تعبئة سائق لشحنه
+    ManagePageControls.fillCarrierDropdown('select[name="DeliveryManId"]');
+
     // تعبئة المدن بناءً على البلد
     $('select[name="Sendercountry"]').on('change', function () {
         const countryId = $(this).val();

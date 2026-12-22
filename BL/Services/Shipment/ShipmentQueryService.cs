@@ -1,9 +1,11 @@
 ﻿using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using BL.Contract;
 using BL.Contract.Shipment;
 using BL.Contracts;
-using BL.Contracts.Shipment;
 using BL.Dtos;
+using BL.Services.Shipment;
+using BL.Services.Shipment.ManageState;
 using DAL.Contracts;
 using DAL.Models;
 using DAL.Repositories;
@@ -16,99 +18,15 @@ using System.Threading.Tasks;
 
 namespace BL.Services
 {
-    public class ShipmentService : GenericService<TbShippment, ShippmentDto>, IShippment
+    public class ShipmentQueryService : GenericService<TbShippment, ShippmentDto>, IShipmentQuery
     {
-        IUserReceiver _userReceiver;
-        IUserSebder _userSender;
-        ITrackingNumberCreator _trackingCreator;
-        IRateCalculator _rateCalculator;
-        IUnitOfWork _uow;
         IUserService _userService;
         ITableRepository<TbShippment> _repo;
-        IMapper _mapper;
-        IShipmentStatus _shipmentStatus;
-        public ShipmentService(ITableRepository<TbShippment> repo,IMapper mapper,
-             IUserService userService, IUserReceiver userReceiver,
-             IUserSebder userSender, ITrackingNumberCreator trackingCreator, 
-            IShipmentStatus shipmentStatus, IRateCalculator rateCalculator,IUnitOfWork uow) : base(uow, mapper, userService)
+        public ShipmentQueryService(ITableRepository<TbShippment> repo, IMapper mapper,
+             IUserService userService) : base(repo, mapper, userService)
         {
-            _uow = uow;
-            _userReceiver = userReceiver;
-            _userSender = userSender;
-            _trackingCreator = trackingCreator;
-            _rateCalculator = rateCalculator;
-            _userService = userService;
             _repo = repo;
-            _mapper = mapper;
-            _shipmentStatus = shipmentStatus;
-        }
-
-        public async Task Create(ShippmentDto dto)
-        {
-            try
-            {
-                await _uow.BeginTransactionAsync();
-                // create tracking number
-                dto.TrackingNumber = _trackingCreator.Create(dto);
-                // calculate date
-                dto.ShippingRate = _rateCalculator.Calculate(dto);
-
-                var userId = _userService.GetLoggedInUser();
-                // save sender
-                if (dto.SenderId == Guid.Empty)
-                {
-                    Guid gSenderId = Guid.Empty;
-                    dto.UserSender.UserId = userId;
-                    _userSender.Add(dto.UserSender, out gSenderId);
-                    dto.SenderId = gSenderId;
-                }
-                // save receiver
-                if (dto.ReceiverId == Guid.Empty)
-                {
-                    Guid gReciverId = Guid.Empty;
-                    dto.UserReceiver.UserId = userId;
-                    _userReceiver.Add(dto.UserReceiver, out gReciverId);
-                    dto.ReceiverId = gReciverId;
-                }
-                // save shipment
-                Guid gShipmentId = Guid.Empty;
-                this.Add(dto, out gShipmentId);
-                // add shipment status
-                ShippmentStatusDto status = new ShippmentStatusDto();
-                status.ShippmentId = gShipmentId;
-                status.CurrentState = (int)ShipmentStatusEnum.Created;
-                _shipmentStatus.Add(status);
-
-                await _uow.CommitAsync();
-            }
-            catch(Exception ex)
-            {
-                await _uow.RollbackAsync();
-            }
-        }
-        public async Task Edit(ShippmentDto dto)
-        {
-            var userId = _userService.GetLoggedInUser();
-            try
-            {
-                await _uow.BeginTransactionAsync();
-                // calculate date
-                dto.ShippingRate = _rateCalculator.Calculate(dto);
-                // save sender
-                dto.UserSender.Id = dto.SenderId;
-                _userSender.Update(dto.UserSender, dto.UserSender.Id);
-                // save receiver
-                dto.UserReceiver.Id = dto.ReceiverId;
-                _userReceiver.Update(dto.UserReceiver, dto.UserReceiver.Id);
-                // save shipment
-                this.Update(dto, userId);
-                await _uow.CommitAsync();
-            }
-            catch (Exception ex)
-            {
-                await _uow.RollbackAsync();
-                throw new Exception();
-            }
+            _userService = userService;
         }
 
         public async Task<List<ShippmentDto>> GetShipments()
@@ -126,6 +44,7 @@ namespace BL.Services
                         PickupDate = a.PickupDate,
                         SenderId = a.SenderId,
                         ReceiverId = a.ReceiverId,
+                        CurrentState = a.CurrentState,
                         ShippingTypeId = a.ShippingTypeId,
                         PackageTypeId = a.PackageTypeId,
                         Width = a.Width,
@@ -167,51 +86,115 @@ namespace BL.Services
             }
         }
 
-        public async Task<PagedResult<ShippmentDto>> GetShipments(int pageNumber, int pageSize)
+        public async Task<PagedResult<ShippmentDto>> GetShipments(int pageNumber, int pageSize, bool isUserData, ShipmentStatusEnum? status)
         {
             try
             {
+                int? nStatus = 0;
+                if (status == null)
+                    nStatus = null;
+                else
+                    nStatus = (int)status;
+
                 var userId = _userService.GetLoggedInUser();
 
                 var result = await _repo.GetPagedList(
                     pageNumber: pageNumber,
                     pageSize: pageSize,
-                    filter: a => a.CreatedBy == userId && a.CurrentState > 0,
-                    selector: a => new ShippmentDto
+                    filter: a => (a.CreatedBy == userId || !isUserData) && (a.CurrentState == nStatus || nStatus == null) && (a.CurrentState > 0),
+                     selector: a => new ShippmentDto
                      {
-                       Id = a.Id,
-                       ShippingDate = a.ShippingDate,
-                       PickupDate = a.PickupDate,
-                       SenderId = a.SenderId,
-                       ReceiverId = a.ReceiverId,
-                       ShippingTypeId = a.ShippingTypeId,
-                       PackageTypeId = a.PackageTypeId,
-                       Width = a.Width,
-                       Height = a.Height,
-                       Weight = a.Weight,
-                       Length = a.Length,
-                       PackageValue = a.PackageValue,
-                       ShippingRate = a.ShippingRate,
-                       PaymentMethodId = a.PaymentMethodId,
-                       UserSubscriptionId = a.UserSubscriptionId,
-                       TrackingNumber = a.TrackingNumber,
-                       ReferenceId = a.ReferenceId,
+                         Id = a.Id,
+                         ShippingDate = a.ShippingDate,
+                         PickupDate = a.PickupDate,
+                         SenderId = a.SenderId,
+                         ReceiverId = a.ReceiverId,
+                         CurrentState = a.CurrentState,
+                         ShippingTypeId = a.ShippingTypeId,
+                         PackageTypeId = a.PackageTypeId,
+                         Width = a.Width,
+                         Height = a.Height,
+                         Weight = a.Weight,
+                         Length = a.Length,
+                         PackageValue = a.PackageValue,
+                         ShippingRate = a.ShippingRate,
+                         PaymentMethodId = a.PaymentMethodId,
+                         UserSubscriptionId = a.UserSubscriptionId,
+                         TrackingNumber = a.TrackingNumber,
+                         ReferenceId = a.ReferenceId,
 
-                     UserSender = new UserSebderDto
-                     {
-                       Id = a.Sender.Id,
-                       SenderName = a.Sender.SenderName,
-                       Email = a.Sender.Email,
-                       Phone = a.Sender.Phone
-                },
-                     UserReceiver = new UserReceiverDto
-                     {
-                       Id = a.Receiver.Id,
-                       ReceiverName = a.Receiver.ReceiverName,
-                       Email = a.Receiver.Email,
-                       Phone = a.Receiver.Phone
-            }
+                         UserSender = new UserSebderDto
+                         {
+                             Id = a.Sender.Id,
+                             SenderName = a.Sender.SenderName,
+                             Email = a.Sender.Email,
+                             Phone = a.Sender.Phone
+                         },
+                         UserReceiver = new UserReceiverDto
+                         {
+                             Id = a.Receiver.Id,
+                             ReceiverName = a.Receiver.ReceiverName,
+                             Email = a.Receiver.Email,
+                             Phone = a.Receiver.Phone
+                         }
                      },
+                    orderBy: a => a.CreatedDate,
+                    isDescending: true,
+                    a => a.Sender, a => a.Receiver
+                );
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error while getting shipments", ex);
+            }
+        }
+        public async Task<PagedResult<ShippmentDto>> GetAllShipments(int pageNumber, int pageSize)
+        {
+            try
+            {
+
+                var result = await _repo.GetPagedList(
+                    pageNumber: pageNumber,
+                    pageSize: pageSize,
+                    filter: a => a.CurrentState > 0,
+                    selector: a => new ShippmentDto
+                    {
+                        Id = a.Id,
+                        ShippingDate = a.ShippingDate,
+                        PickupDate = a.PickupDate,
+                        SenderId = a.SenderId,
+                        ReceiverId = a.ReceiverId,
+                        CurrentState = a.CurrentState,
+                        ShippingTypeId = a.ShippingTypeId,
+                        PackageTypeId = a.PackageTypeId,
+                        Width = a.Width,
+                        Height = a.Height,
+                        Weight = a.Weight,
+                        Length = a.Length,
+                        PackageValue = a.PackageValue,
+                        ShippingRate = a.ShippingRate,
+                        PaymentMethodId = a.PaymentMethodId,
+                        UserSubscriptionId = a.UserSubscriptionId,
+                        TrackingNumber = a.TrackingNumber,
+                        ReferenceId = a.ReferenceId,
+
+                        UserSender = new UserSebderDto
+                        {
+                            Id = a.Sender.Id,
+                            SenderName = a.Sender.SenderName,
+                            Email = a.Sender.Email,
+                            Phone = a.Sender.Phone
+                        },
+                        UserReceiver = new UserReceiverDto
+                        {
+                            Id = a.Receiver.Id,
+                            ReceiverName = a.Receiver.ReceiverName,
+                            Email = a.Receiver.Email,
+                            Phone = a.Receiver.Phone
+                        }
+                    },
                     orderBy: a => a.CreatedDate,
                     isDescending: true,
                     a => a.Sender, a => a.Receiver
@@ -229,10 +212,10 @@ namespace BL.Services
         {
             try
             {
-                var userId = _userService.GetLoggedInUser();
+                // var userId = _userService.GetLoggedInUser();
 
                 var shipments = await _repo.GetList(
-                    filter: a => a.Id == id && a.CreatedBy == userId,
+                    filter: a => a.Id == id, //&& a.CreatedBy == userId,
                     selector: a => new ShippmentDto
                     {
                         Id = a.Id,
@@ -240,6 +223,7 @@ namespace BL.Services
                         PickupDate = a.PickupDate,
                         SenderId = a.SenderId,
                         ReceiverId = a.ReceiverId,
+                        CurrentState = a.CurrentState,
                         ShippingTypeId = a.ShippingTypeId,
                         PackageTypeId = a.PackageTypeId,
                         Width = a.Width,

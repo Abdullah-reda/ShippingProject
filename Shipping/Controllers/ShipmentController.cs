@@ -1,4 +1,5 @@
 ﻿
+using BL.Contract;
 using BL.Contract.Shipment;
 using BL.Contracts.Shipment;
 using Microsoft.AspNetCore.Authorization;
@@ -10,11 +11,11 @@ namespace Ui.Controllers
     public class ShipmentController : Controller
     {
         private readonly ILogger<ShipmentController> _logger;
-        private readonly IShippment _IShipment;
-        public ShipmentController(ILogger<ShipmentController> logger, IShippment iGenericRepository)
+        private readonly IShipmentQuery _shipment;
+        public ShipmentController(ILogger<ShipmentController> logger, IShipmentQuery shipment)
         {
             _logger = logger;
-            _IShipment = iGenericRepository;
+            _shipment = shipment;
         }
         public IActionResult Index()
         {
@@ -29,7 +30,7 @@ namespace Ui.Controllers
 
         public async Task<IActionResult> List(int page = 1)
         {
-            var shipments = await _IShipment.GetShipments(page, 10);
+            var shipments = await _shipment.GetShipments(page, 10, true, null);
             return View(shipments);
         }
 
@@ -45,7 +46,7 @@ namespace Ui.Controllers
 
         public IActionResult Delete(Guid id)
         {
-            _IShipment.ChangeStatus(id,0);
+            _shipment.ChangeStatus(id,0);
             return RedirectToAction("List");
         }
     }

@@ -19,13 +19,13 @@ namespace WebApi.Controllers
         }
         // GET: api/<cityController>
         [HttpGet]
-        public ActionResult<ApiResponse<List<CityDto>>> Get()
+        public async Task<ActionResult<ApiResponse<List<CityDto>>>> Get()
         {
             try
             {
-                var data = _city.GetAll().ToList();
+                var data = await _city.GetAll();
 
-                return Ok(ApiResponse<List<CityDto>>.SuccessResponse(data));
+                return Ok(ApiResponse<IEnumerable<CityDto>>.SuccessResponse(data));
             }
             catch(DataAccessException daEx)
             {
@@ -42,11 +42,11 @@ namespace WebApi.Controllers
 
         // GET api/<cityController>/5
         [HttpGet("{id}")]
-        public ActionResult<ApiResponse<CityDto>> Get(Guid id)
+        public async Task<ActionResult<ApiResponse<CityDto>>> Get(Guid id)
         {
             try
             {
-                var data = _city.GetById(id);
+                var data = await _city.GetById(id);
 
                 return Ok(ApiResponse<CityDto>.SuccessResponse(data));
             }

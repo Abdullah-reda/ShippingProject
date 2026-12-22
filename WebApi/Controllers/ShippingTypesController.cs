@@ -19,13 +19,13 @@ namespace WebApi.Controllers
         }
         // GET: api/<ShippingTypesController>
         [HttpGet]
-        public ActionResult<ApiResponse<List<ShippingTypeDto>>> Get()
+        public async Task<ActionResult<ApiResponse<List<ShippingTypeDto>>>> Get()
         {
             try
             {
-                var data = _shippingTypes.GetAll().ToList();
+                var data = await _shippingTypes.GetAll();
 
-                return Ok(ApiResponse<List<ShippingTypeDto>>.SuccessResponse(data));
+                return Ok(ApiResponse<IEnumerable<ShippingTypeDto>>.SuccessResponse(data));
             }
             catch(DataAccessException daEx)
             {
@@ -42,11 +42,11 @@ namespace WebApi.Controllers
 
         // GET api/<ShippingTypesController>/5
         [HttpGet("{id}")]
-        public ActionResult<ApiResponse<ShippingTypeDto>> Get(Guid id)
+        public async Task<ActionResult<ApiResponse<ShippingTypeDto>>> Get(Guid id)
         {
             try
             {
-                var data = _shippingTypes.GetById(id);
+                var data = await _shippingTypes.GetById(id);
 
                 return Ok(ApiResponse<ShippingTypeDto>.SuccessResponse(data));
             }

@@ -1,9 +1,12 @@
-﻿using BL.Contract.Shipment;
+﻿using BL.Contract;
+using BL.Contract.Shipment;
 using BL.Contracts;
 using BL.Contracts.Shipment;
 using BL.Mapping;
 using BL.Services;
+using BL.Services.Payment;
 using BL.Services.Shipment;
+using BL.Services.Shipment.ManageState;
 using DAL.Contracts;
 using DAL.DbContext;
 using DAL.Repositories;
@@ -106,8 +109,21 @@ namespace WebApi.Services
             builder.Services.AddScoped<ICarrier, CarrierService>();
             builder.Services.AddScoped<IPaymentMethod, PaymentMethodService>();
             builder.Services.AddScoped<ISetting, SettingService>();
-            builder.Services.AddScoped<IShippment, ShipmentService>();
+ 
+            builder.Services.AddScoped<IShipmentQuery, ShipmentQueryService>();
+            builder.Services.AddScoped<IShipmentCommand, ShipmentCommandService>();
             builder.Services.AddScoped<IShipmentStatus, ShipmentStatusService>();
+            builder.Services.AddScoped<IShipmentStateHandlerFactory, ShipmentStateHandlerFactory>();
+            builder.Services.AddScoped<ApproveShipment>();
+            builder.Services.AddScoped<ReadyShipment>();
+            builder.Services.AddScoped<ShippedShipment>();
+            builder.Services.AddScoped<DelivredShipment>();
+            builder.Services.AddScoped<ReturnedShipment>();
+
+            builder.Services.AddHttpClient<PayPalGateway>();
+            builder.Services.AddHttpClient<PaymobGateway>();
+            builder.Services.AddScoped<PaymentFactory>();
+
             builder.Services.AddScoped<ISubscriptionPackage, SubscriptionPackageService>();
             builder.Services.AddScoped<IUserReceiver, UserReceiverService>();
             builder.Services.AddScoped<IUserSebder, UserSebderService>();

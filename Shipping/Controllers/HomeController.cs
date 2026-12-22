@@ -77,8 +77,12 @@ namespace Shipping.Controllers
            // TestShipment();
             return View();
         }
+        public IActionResult Payment()
+        {
+            return View();
+        }
 
-     
+
         public IActionResult Privacy()
         {
             return View();

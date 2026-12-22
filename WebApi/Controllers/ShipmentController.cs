@@ -1,8 +1,10 @@
-﻿using BL.Contract.Shipment;
+﻿using BL.Contract;
+using BL.Contract.Shipment;
 using BL.Contracts;
 using BL.Contracts.Shipment;
 using BL.Dtos;
-using BL.Services;
+using BL.Services.Shipment;
+using BL.Services.Shipment.ManageState;
 using DAL.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,12 +20,17 @@ namespace WebApi.Controllers
     [ApiController]
     public class ShipmentController : ControllerBase
     {
-        IShippment _shipment;
+        IShipmentCommand _shipmentCommand;
+        IShipmentQuery _shipmentQuery;
         IUserService _userService;
-        public ShipmentController(IShippment shipment, IUserService userService)
+        IShipmentStateHandlerFactory _shipmentStateHandlerFactory;
+
+        public ShipmentController(IShipmentCommand shipment, IUserService userService, IShipmentStateHandlerFactory shipmentStateHandlerFactory, IShipmentQuery shipmentQuery   )
         {
-            _shipment = shipment;
+            _shipmentCommand = shipment;
             _userService = userService;
+            _shipmentStateHandlerFactory = shipmentStateHandlerFactory;
+            _shipmentQuery = shipmentQuery;
         }
         // GET: api/<ShipmentController>
         [HttpGet]
@@ -31,7 +38,7 @@ namespace WebApi.Controllers
         {
             try
             {
-                var data = await _shipment.GetShipments(); // أو _repo.GetShipments() حسب مكان التنفيذ
+                var data = await _shipmentQuery.GetShipments(); // أو _repo.GetShipments() حسب مكان التنفيذ
 
                 return Ok(ApiResponse<List<ShippmentDto>>.SuccessResponse(data));
             }
@@ -55,7 +62,7 @@ namespace WebApi.Controllers
         {
             try
             {
-                var data = await _shipment.GetShipment(id); // أو _repo.GetShipments() حسب مكان التنفيذ
+                var data = await _shipmentQuery.GetShipment(id); // أو _repo.GetShipments() حسب مكان التنفيذ
 
                 return Ok(ApiResponse<ShippmentDto>.SuccessResponse(data));
             }
@@ -90,7 +97,7 @@ namespace WebApi.Controllers
 
             try
             {
-                var result = _shipment.Create(data);
+                var result = _shipmentCommand.Create(data);
 
                 return Ok(ApiResponse<object>.SuccessResponse(result, "Shipment created successfully."));
             }
@@ -111,7 +118,7 @@ namespace WebApi.Controllers
 
             try
             {
-                var result = _shipment.Edit(data);
+                var result = _shipmentCommand.Edit(data);
 
                 return Ok(ApiResponse<object>.SuccessResponse(result, "Shipment edited successfully."));
             }
@@ -122,6 +129,31 @@ namespace WebApi.Controllers
             }
 
         }
+
+        [HttpPost("ChangeStatus")]
+        public async Task<IActionResult> ChangeStatus([FromBody] ShippmentDto data)
+        {
+            if (data == null)
+            {
+                return BadRequest(ApiResponse<string>.FailResponse("Shipment data is required."));
+            }
+
+            try
+            {
+                ShipmentStatusEnum targetStatus = (ShipmentStatusEnum)data.CurrentState;
+
+                var result = _shipmentStateHandlerFactory.GetHandler(targetStatus);
+                await result.HandleState(data);
+
+                return Ok(ApiResponse<object>.SuccessResponse(result, "Shipment created successfully."));
+            }
+            catch (Exception ex)
+            {
+                var errors = new List<string> { ex.Message };
+                return StatusCode(500, ApiResponse<string>.FailResponse("An error occurred while creating the shipment.", errors));
+            }
+        }
+
 
     }
 }

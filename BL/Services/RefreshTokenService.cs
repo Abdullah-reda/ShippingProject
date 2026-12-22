@@ -27,12 +27,12 @@ namespace BL.Services
             var tokenList = await _repo.GetList(a => a.UserId == tokenDto.UserId && a.CurrentState == 1);
             foreach (var dbToken in tokenList)
             {
-                _repo.ChangeStatus(dbToken.Id, 2);
+                await _repo.ChangeStatus(dbToken.Id, 2);
             }
 
             //var dbTokens = _mapper.Map<RefreshTokenDto, TbRefreshTokens>(tokenDto);
             //_repo.Add(dbTokens);
-            Add(tokenDto);
+           await Add(tokenDto);
             return true;
         }
     }

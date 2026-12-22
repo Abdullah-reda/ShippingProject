@@ -439,6 +439,9 @@ namespace DAL.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("(newid())", "DF_TbShippments_Id");
 
+                    b.Property<Guid?>("CarrierId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uniqueidentifier");
 
@@ -450,6 +453,9 @@ namespace DAL.Migrations
 
                     b.Property<string>("DeliveryInstructions")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DelivryDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("DropoffDate")
                         .HasColumnType("datetime2");
@@ -516,6 +522,8 @@ namespace DAL.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CarrierId");
+
                     b.HasIndex("PackageTypeId");
 
                     b.HasIndex("PaymentMethodId");
@@ -561,8 +569,6 @@ namespace DAL.Migrations
                         .HasColumnType("datetime");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("CarrierId");
 
                     b.HasIndex("ShippmentId");
 
@@ -980,6 +986,11 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Domains.TbShippment", b =>
                 {
+                    b.HasOne("Domains.TbCarrier", "Carrier")
+                        .WithMany("TbShipments")
+                        .HasForeignKey("CarrierId")
+                        .HasConstraintName("FK_TbShipmentStatus_TbCarriers");
+
                     b.HasOne("Domains.TbPackageType", "PackageType")
                         .WithMany("TbShippments")
                         .HasForeignKey("PackageTypeId")
@@ -1008,6 +1019,8 @@ namespace DAL.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_TbShippments_TbShippingTypes");
 
+                    b.Navigation("Carrier");
+
                     b.Navigation("PackageType");
 
                     b.Navigation("PaymentMethod");
@@ -1021,17 +1034,10 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Domains.TbShippmentStatus", b =>
                 {
-                    b.HasOne("Domains.TbCarrier", "Carrier")
-                        .WithMany("TbShippmentStatuses")
-                        .HasForeignKey("CarrierId")
-                        .HasConstraintName("FK_TbShippmentStatus_TbCarriers");
-
                     b.HasOne("Domains.TbShippment", "Shippment")
                         .WithMany("TbShippmentStatuses")
                         .HasForeignKey("ShippmentId")
                         .HasConstraintName("FK_TbShippmentStatus_TbShippments");
-
-                    b.Navigation("Carrier");
 
                     b.Navigation("Shippment");
                 });
@@ -1122,7 +1128,7 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("Domains.TbCarrier", b =>
                 {
-                    b.Navigation("TbShippmentStatuses");
+                    b.Navigation("TbShipments");
                 });
 
             modelBuilder.Entity("Domains.TbCity", b =>
